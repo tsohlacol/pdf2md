@@ -1,0 +1,9 @@
+name: pdf2md
+displayName: PDF to Markdown Converter
+description: >
+  Convert PDF documents to Markdown format. This skill extracts text, preserves
+  structure and hierarchy, handles tables and formatting. Perfect for converting
+  documentation, reports, and other PDFs to editable Markdown.
+type: command
+command: pdf2md
+canStream: false
