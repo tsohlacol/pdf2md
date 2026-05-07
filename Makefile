@@ -6,7 +6,7 @@ VENV_PIP := $(VENV)/bin/pip
 _PYTHON := $(shell if [ -x "venv/bin/python3" ] && venv/bin/python3 -c "import pip" 2>/dev/null; then echo "venv/bin/python3"; else echo "python3"; fi)
 _PIP := $(shell if [ -x "venv/bin/pip" ] && venv/bin/pip --version >/dev/null 2>&1; then echo "venv/bin/pip"; else echo "pip3"; fi)
 
-.PHONY: help _ensure_venv _ensure_dev_env install install-dev install-skill test lint format clean uninstall build dist clean-venv
+.PHONY: help _ensure_venv _ensure_dev_env install install-dev install-skill test lint format clean uninstall build dist clean-venv sast sast-setup
 
 # Ensure virtual environment exists and is properly initialized
 _ensure_venv:
@@ -43,6 +43,8 @@ help:
 	@echo "  make test          Run tests with pytest"
 	@echo "  make lint          Run code quality checks (flake8, mypy)"
 	@echo "  make format        Auto-format code with black"
+	@echo "  make sast-setup    setup SAST scanning
+	@echo "  make sast          Execute SAST scan.  Output will be found in bandit-report-currentdatetime.txt
 	@echo ""
 	@echo "Distribution:"
 	@echo "  make build         Build distribution packages"
@@ -62,6 +64,7 @@ install: _ensure_venv
 install-dev: _ensure_venv
 	$(_PIP) install -q -e ".[dev]" || $(_PIP) install -q --break-system-packages -e ".[dev]"
 	@echo "✓ Development installation complete"
+
 
 install-skill: _ensure_venv
 	$(_PIP) install -q . || $(_PIP) install -q --break-system-packages .
@@ -83,12 +86,14 @@ lint: _ensure_dev_env
 	$(_PYTHON) -m flake8 pdf2md/ tests/
 	$(_PYTHON) -m mypy pdf2md/
 
+# https://bandit.readthedocs.io/en/latest/start.html
 sast-setup:
 	$(_PYTHON) -m venv bandit-env
-	bandit-env/bin/pip3 install bandit
+	bandit-env/bin/pip3 install bandit[toml,sarif,baseline]
 
-sast:
-	bandit-env/bin/bandit -r .
+
+sast: sast-setup
+	bandit-env/bin/bandit -f txt -o bandit-report-$(shell date +%Y-%m-%d--%H-%M-%S).txt -r pdf2md tests --exclude "bandit-env,venv,.venv,build,dist" -ll
 
 
 format: _ensure_dev_env

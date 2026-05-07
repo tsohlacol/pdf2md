@@ -1,0 +1,11 @@
+[bandit]
+# Bandit configuration
+exclude_dirs:
+  - './bandit-env'
+  - './venv'
+  - './.venv'
+  - './build'
+  - './dist'
+  - '*.egg-info'
+assert_used:
+  skips: '/home/aaron/git/pdf2md/tests/*'
