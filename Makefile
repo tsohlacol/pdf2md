@@ -83,6 +83,14 @@ lint: _ensure_dev_env
 	$(_PYTHON) -m flake8 pdf2md/ tests/
 	$(_PYTHON) -m mypy pdf2md/
 
+sast-setup:
+	$(_PYTHON) -m venv bandit-env
+	bandit-env/bin/pip3 install bandit
+
+sast:
+	bandit-env/bin/bandit -r .
+
+
 format: _ensure_dev_env
 	$(_PYTHON) -m black pdf2md/ tests/
 	@echo "✓ Code formatting complete"
