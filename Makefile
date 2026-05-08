@@ -6,7 +6,7 @@ VENV_PIP := $(VENV)/bin/pip
 _PYTHON := $(shell if [ -x "venv/bin/python3" ] && venv/bin/python3 -c "import pip" 2>/dev/null; then echo "venv/bin/python3"; else echo "python3"; fi)
 _PIP := $(shell if [ -x "venv/bin/pip" ] && venv/bin/pip --version >/dev/null 2>&1; then echo "venv/bin/pip"; else echo "pip3"; fi)
 
-.PHONY: help _ensure_venv _ensure_dev_env install install-dev install-skill test lint format clean uninstall build dist clean-venv sast sast-setup
+.PHONY: help _ensure_venv _ensure_dev_env install install-dev install-skill test lint format clean uninstall build dist clean-venv sast sast-setup sca sca-setup sca-report update
 
 # Ensure virtual environment exists and is properly initialized
 _ensure_venv:
@@ -43,8 +43,13 @@ help:
 	@echo "  make test          Run tests with pytest"
 	@echo "  make lint          Run code quality checks (flake8, mypy)"
 	@echo "  make format        Auto-format code with black"
-	@echo "  make sast-setup    setup SAST scanning
-	@echo "  make sast          Execute SAST scan.  Output will be found in bandit-report-currentdatetime.txt
+	@echo ""
+	@echo "Security Scanning:"
+	@echo "  make sast-setup    Setup SAST scanning (Bandit)"
+	@echo "  make sast          Execute SAST scan (output: bandit-report-<datetime>.txt)"
+	@echo "  make sca-setup     Setup SCA scanning (pip-audit)"
+	@echo "  make sca           Execute SCA scan (human-readable output)"
+	@echo "  make sca-report    Execute SCA scan with JSON output"
 	@echo ""
 	@echo "Distribution:"
 	@echo "  make build         Build distribution packages"
@@ -96,6 +101,24 @@ sast: sast-setup
 	bandit-env/bin/bandit -f txt -o bandit-report-$(shell date +%Y-%m-%d--%H-%M-%S).txt -r pdf2md tests --exclude "bandit-env,venv,.venv,build,dist" -ll
 
 
+# https://github.com/pypa/pip-audit
+sca-setup:
+	$(_PYTHON) -m venv sca-env
+	sca-env/bin/pip install -q pip-audit
+	sca-env/bin/pip install -q -e . --no-deps 2>/dev/null || true
+
+
+sca: sca-setup
+	@echo "Running SCA scan with pip-audit..."
+	@sca-env/bin/pip-audit --skip-editable || true
+	@echo ""
+	@echo "For JSON report output, use: make sca-report"
+
+sca-report: sca-setup
+	sca-env/bin/pip-audit --skip-editable -f json -o sca-report-$(shell date +%Y-%m-%d--%H-%M-%S).json
+	@echo "✓ JSON report saved: sca-report-*.json"
+
+
 format: _ensure_dev_env
 	$(_PYTHON) -m black pdf2md/ tests/
 	@echo "✓ Code formatting complete"
@@ -126,3 +149,9 @@ dist: build
 clean-venv:
 	rm -rf $(VENV)
 	@echo "✓ Virtual environment removed"
+
+
+update:
+	@test -d venv       && venv/bin/pip       install --upgrade pip  || true
+	@test -d sca-env    && sca-env/bin/pip    install --upgrade pip  || true
+	@test -d bandit-env && bandit-env/bin/pip install --upgrade pip  || true
