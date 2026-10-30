@@ -6,7 +6,7 @@ VENV_PIP := $(VENV)/bin/pip
 _PYTHON := $(shell if [ -x "venv/bin/python3" ] && venv/bin/python3 -c "import pip" 2>/dev/null; then echo "venv/bin/python3"; else echo "python3"; fi)
 _PIP := $(shell if [ -x "venv/bin/pip" ] && venv/bin/pip --version >/dev/null 2>&1; then echo "venv/bin/pip"; else echo "pip3"; fi)
 
-.PHONY: help _ensure_venv _ensure_dev_env install install-dev install-skill test lint format clean uninstall build dist clean-venv sast sast-setup sca sca-setup sca-report update
+.PHONY: brew-formula brew-local help _ensure_venv _ensure_dev_env install install-dev install-skill test lint format clean uninstall build dist clean-venv sast sast-setup sca sca-setup sca-report update
 
 # Ensure virtual environment exists and is properly initialized
 _ensure_venv:
@@ -155,3 +155,11 @@ update:
 	@test -d venv       && venv/bin/pip       install --upgrade pip  || true
 	@test -d sca-env    && sca-env/bin/pip    install --upgrade pip  || true
 	@test -d bandit-env && bandit-env/bin/pip install --upgrade pip  || true
+
+# Homebrew (run on a Mac): fill in the formula url/sha256 after pushing tag vX.Y.Z
+brew-formula:
+	./scripts/update-formula.sh
+
+# Install straight from the local formula, building from HEAD
+brew-local:
+	brew install --build-from-source --HEAD ./Formula/pdf2md.rb
