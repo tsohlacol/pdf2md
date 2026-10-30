@@ -10,6 +10,17 @@ A command-line tool to convert PDF documents to Markdown format, preserving stru
 - Handles multi-column layouts
 - Command-line interface
 
+## Install with Homebrew (macOS)
+
+```bash
+brew tap tsohlacol/pdf2md https://github.com/tsohlacol/pdf2md
+brew install pdf2md          # latest tagged release
+brew install --HEAD pdf2md   # or build from main
+pdf2md --version
+```
+
+Maintainer release flow: bump `__version__`, tag and push `vX.Y.Z`, run `make brew-formula` on a Mac, commit the updated `Formula/pdf2md.rb`, then `brew install --build-from-source ./Formula/pdf2md.rb && brew test pdf2md`.
+
 ## Installation
 
 ### Via pip
